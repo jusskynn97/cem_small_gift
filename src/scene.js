@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {painting,random} from './art.js';
+import {exhibitionPhoto,titles,random} from './art.js';
 import {voxelCompanion,voxelSanta} from './voxel-characters.js';
 import {makeWinterWindow,makeSnowTransom} from './winter-window.js';
 import {dressRoom} from './interior-textures.js';
@@ -101,16 +101,23 @@ export function buildScene(scene){
   box(x,2.12,-4.8,1.88,1.82,.18,C.edge);
   box(x,2.12,-4.68,1.74,1.68,.1,C.gold);
   box(x,2.12,-4.61,1.6,1.54,.07,'#63392d');
-  let art=new T.Mesh(new T.PlaneGeometry(1.48,1.42),new T.MeshBasicMaterial({map:painting(i)}));
+  let art=new T.Mesh(new T.PlaneGeometry(1.48,1.42),new T.MeshBasicMaterial({map:exhibitionPhoto(i)}));
   art.position.set(x,2.12,-4.565);scene.add(art);arts.push(art);
+  let plaque=document.createElement('canvas');plaque.width=160;plaque.height=20;
+  let ink=plaque.getContext('2d');ink.fillStyle='#44302c';ink.fillRect(0,0,160,20);
+  ink.fillStyle='#cda46b';ink.fillRect(0,0,160,2);ink.fillRect(0,18,160,2);
+  ink.font='bold 11px monospace';ink.textAlign='center';ink.textBaseline='middle';ink.fillStyle='#ffe4b0';ink.fillText(titles[i],80,10,152);
+  let pt=new T.CanvasTexture(plaque);pt.colorSpace=T.SRGBColorSpace;pt.magFilter=T.NearestFilter;
+  let label=new T.Mesh(new T.PlaneGeometry(1.55,.19),new T.MeshBasicMaterial({map:pt}));
+  label.position.set(x,1.11,-4.56);scene.add(label);
   box(x,3.13,-4.62,.12,.18,.26,C.edge);
   box(x,3.13,-4.4,.63,.14,.27,C.gold);
   box(x,3.045,-4.39,.48,.035,.19,'#ffe4a0');
   hit(x,2.12,-4.51,1.9,1.85,.2,'art',i);
  }
  // A stone hearth on the east wall leaves the gallery wall clear.
- const hx=5.42,hz=-2.15;
- let fireplace=group();fireplace.position.set(4.55,.53,hz);fireplace.rotation.y=-.48;
+ const hx=5.45,hz=-1.1;
+ let fireplace=group();fireplace.position.set(hx,.53,hz);fireplace.rotation.y=-1.05;fireplace.visible=false;
  box(0,.08,.25,2.05,.16,1.35,'#645455',fireplace);
  box(0,.19,.23,1.88,.08,1.2,'#9a8371',fireplace);
  box(0,.85,-.23,1.55,1.35,.54,'#796558',fireplace);
@@ -183,14 +190,14 @@ export function buildScene(scene){
  for(let j=0;j<2;j++)box(sx,.64+j*.22,sz+.51,.09,.09,.08,C.dark);
  for(let d of [-1,1]){box(sx+d*.58,1,sz,.55,.09,.09,C.wood,null,d*.35);}
  // Gift box and ribbon.
- let gift=group();gift.position.set(0,.58,-1.8);gift.visible=false;
+ let gift=group();gift.position.set(-3.2,.54,.95);gift.scale.setScalar(.72);gift.visible=false;
  box(0,.47,0,.95,.86,.95,C.red,gift);
  box(0,.49,0,.2,.9,.97,C.gold,gift);box(0,.49,0,.97,.9,.18,C.gold,gift);
  let lid=group(gift);lid.position.set(0,.86,-.48);
  box(0,.05,.48,1.08,.19,1.08,'#c74436',lid);
  box(0,.16,.48,.21,.12,1.08,C.gold,lid);box(0,.16,.48,1.08,.12,.19,C.gold,lid);
  box(-.2,.31,.48,.35,.2,.23,C.gold,lid,.38);box(.2,.31,.48,.35,.2,.23,C.gold,lid,-.38);
- hit(0,1.18,-1.8,1.2,1.5,1.2,'gift');
+ hit(-3.2,.98,.95,.9,1.1,.9,'gift');
  layer='shared';
  // The closed exterior is removed from the camera path once the visitor enters.
  const exterior=group();
@@ -276,6 +283,10 @@ export function buildScene(scene){
  const windowSnow=[];
  for(let side of [-1,1]){
   let z=side<0 ? .4 : .8,ry=side<0?Math.PI/2:-Math.PI/2;
+  if(side>0){
+   panel(14.4,3.2,side*5.82,2.2,1.9,0,ry,'#805039');
+   continue;
+  }
   // Leave a real opening in the side wall for the window.
   panel(14.4,1.3,side*5.82,1.0,1.9,0,ry,'#805039');
   panel(14.4,.6,side*5.82,3.65,1.9,0,ry,'#805039');
@@ -386,11 +397,11 @@ export function buildScene(scene){
  let shadeMat=new T.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  function shadow(x,y,z,w,d){let m=new T.Mesh(new T.PlaneGeometry(w,d),shadeMat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);scene.add(m);if(y<.3)outsideObjects.push(m);}
  [[-7.4,-3.8,2.3],[-7.4,-1.5,2],[-7.8,.7,1.8],[-6.8,1.4,1.6],[7.3,-4,2.4],[7.6,-1.6,2.1],[7.5,.7,1.9],[6.7,2.2,1.7],[-3.6,2.4,1.5],[-5.1,3.3,1.3],[2.25,2.2,1.6]].forEach(([x,z,w])=>shadow(x,.19,z,w,w*.8));
- shadow(0,.575,-1.8,1.5,1.1);
+ shadow(-3.2,.535,.95,1.1,.8);
  let ambient=new T.HemisphereLight('#c2d9ff','#a98579',1.15);scene.add(ambient);
  let sun=new T.DirectionalLight('#d9e8ff',1.45);sun.position.set(-6,13,9);scene.add(sun);
  let warm=new T.PointLight('#ffad58',23,9,2);warm.position.set(0,3,-2.2);scene.add(warm);
- let hearth=new T.PointLight('#ffb36b',18,5,2);hearth.position.set(4.72,1.6,hz);scene.add(hearth);
+ let hearth=new T.PointLight('#ffb36b',18,5,2);hearth.position.set(5.05,1.6,hz+.2);scene.add(hearth);
  let treeLight=new T.PointLight('#ffc16b',0,3.6,2);treeLight.position.set(-4.25,1.7,-1.25);scene.add(treeLight);
  let windowLight=new T.PointLight('#9fcfff',0,7,2);windowLight.position.set(0,3.2,-4.1);scene.add(windowLight);
  // Small pixelated light sprites give lanterns and picture lights a soft glow.
@@ -403,7 +414,7 @@ export function buildScene(scene){
  function glow(x,y,z,size){let s=new T.Sprite(gm);s.position.set(x,y,z);s.scale.set(size,size,1);scene.add(s);return s;}
  [[-5.9,2.2,3.9],[5.7,2.2,3.8],[-3.2,2.2,1],[3.4,2.2,1]].forEach(p=>outsideObjects.push(glow(...p,1.8)));
  for(let i=0;i<5;i++)glow(-4.45+i*2.22,3.08,-4.25,1.15);
- glow(4.92,1.25,hz,1.15);
+ let hearthGlow=glow(5.05,1.25,hz+.2,1.15);hearthGlow.visible=false;
  let floor=new T.Mesh(new T.PlaneGeometry(18,12),new T.MeshBasicMaterial({visible:false,side:T.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=.2;scene.add(floor);
  // Three depth layers of deterministic, wrapping snow.
@@ -420,10 +431,11 @@ export function buildScene(scene){
   if(interiorSet===on)return;interiorSet=on;
   frontTrim.visible=roof.visible=ridge.visible=!on;
   gift.visible=on;
+  fireplace.visible=hearthGlow.visible=on;
   outsideObjects.forEach(o=>o.visible=!on);
   batch.forEach(([m,c,l],i)=>{if(l==='outside'||l==='shellSide')inst.setMatrixAt(i,on?zero:m);});
   inst.instanceMatrix.needsUpdate=true;snow.visible=!on;
-  warm.intensity=on?5:23;hearth.intensity=on?5:18;
+  warm.intensity=on?5:23;hearth.intensity=on?5:0;
   treeLight.intensity=on?2.8:0;windowLight.intensity=on?1.8:0;
   ambient.color.set(on?'#ffe1b9':'#c2d9ff');ambient.groundColor.set(on?'#b98568':'#a98579');
   sun.color.set(on?'#ffdfb4':'#d9e8ff');sun.intensity=on ? .6 : 1.45;

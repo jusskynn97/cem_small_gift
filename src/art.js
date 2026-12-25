@@ -1,14 +1,31 @@
 import * as T from 'three';
-export const titles=['Quiet Mornings','Small Victories','Warm Tea in Winter','You Made It This Far','Under the Same Stars'];
+export const titles=['A Quiet Shore','The Peaceful Sea','Cem’s Childhood','Our First Meeting','A Still Moment'];
 export const notes=[
- 'A new morning asks nothing of you. You can begin slowly.',
- 'Every little step counts, even the ones nobody else sees.',
- 'There is warmth waiting for you, even on the coldest days.',
- 'Look how far you have come. I’m proud of you.',
- 'Wherever you are, we share the same sky.'
+ 'A quiet shore, a gentle breeze. May you find a little peace here and let the world slow down.',
+ 'Follow the sea toward the horizon. There is room to breathe and enjoy this peaceful moment.',
+ 'A glimpse of your childhood, Cem. That little you is still part of your story, and deserves tenderness.',
+ 'The first time we met, Cem. This is where our story began, and I am glad our paths crossed.',
+ 'Sit by the water for a while. Let the quiet settle around you and enjoy being here.'
 ];
 export function random(seed){return ()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
 function texture(c){let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;return t;}
+export function exhibitionPhoto(id){
+ let canvas=document.createElement('canvas');canvas.width=canvas.height=192;
+ let ctx=canvas.getContext('2d'),tex=texture(canvas),im=new Image();
+ function backdrop(){
+  ctx.fillStyle='#382c30';ctx.fillRect(0,0,192,192);
+  ctx.fillStyle='#ad865b';ctx.fillRect(4,4,184,184);
+  ctx.fillStyle='#49363a';ctx.fillRect(6,6,180,180);
+ }
+ backdrop();
+ im.onload=()=>{
+  backdrop();let scale=Math.min(174/im.width,174/im.height);
+  let w=Math.round(im.width*scale),h=Math.round(im.height*scale);
+  ctx.drawImage(im,Math.round((192-w)/2),Math.round((192-h)/2),w,h);tex.needsUpdate=true;
+ };
+ im.src=import.meta.env.BASE_URL+['1.jpg','2.jpg','3.png','4.jpg','5.jpg'][id];
+ return tex;
+}
 export function painting(id){
  let c=document.createElement('canvas');c.width=c.height=48;let g=c.getContext('2d'),r=random(id+62);
  const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};

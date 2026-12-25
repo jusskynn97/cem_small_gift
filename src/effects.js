@@ -42,7 +42,7 @@ export function effects(scene,getCamera){
   }
   for(let e of embers){
    let u=(t*.26+e.phase)%1,k=Math.sin(u*Math.PI);
-   pixel(4.98+e.z,.95+u*1.2,-2.15+e.x+Math.sin(t*2+e.phase*20)*u*.15,.03*k,'#ffb454');
+   pixel(5.05+e.z,.95+u*1.2,-.95+e.x+Math.sin(t*2+e.phase*20)*u*.15,.03*k,'#ffb454');
   }
   for(let i=particles.length-1;i>=0;i--){
    let p=particles[i];p.age+=dt;if(p.age>=p.life){particles.splice(i,1);continue;}
