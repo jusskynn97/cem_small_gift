@@ -6,6 +6,7 @@ import {effects} from './effects.js';
 import {titles,notes} from './art.js';
 import {drawWinterView} from './winter-window.js';
 import {createGalleryAudio} from './gallery-audio.js';
+import {inject} from '@vercel/analytics';
 import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/600.css';
 import '@fontsource/pixelify-sans/700.css';
@@ -13,6 +14,9 @@ import '@fontsource/dm-sans/latin-400.css';
 import '@fontsource/dm-sans/latin-600.css';
 import '@fontsource/dm-sans/latin-700.css';
 import './style.css';
+
+// Initialize Vercel Analytics
+inject();
 const icons={
  snow:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M17 19l-1-4 4-1M4 14l4 1-1 4M17 5l-1 4 4 1"/>',
  sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',

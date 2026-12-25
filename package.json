@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/pixelify-sans": "^5.3.1",
+    "@vercel/analytics": "^2.0.1",
     "three": "^0.170.0",
     "tone": "^15.1.22"
   },
