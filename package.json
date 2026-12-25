@@ -1,0 +1,22 @@
+{
+  "name": "winter-gallery",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "qa": "node qa.mjs"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/pixelify-sans": "^5.3.1",
+    "three": "^0.170.0",
+    "tone": "^15.1.22"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "vite": "^6.0.0"
+  }
+}
