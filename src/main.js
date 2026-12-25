@@ -34,7 +34,8 @@ document.querySelector('#app').innerHTML=`
   </section>
   <section class="stage" aria-label="Interactive winter diorama">
    <div class="sky" aria-hidden="true"><div class="stars"></div><div class="moon"></div></div>
-   <div class="viewport" id="viewport"><canvas id="world" aria-label="3D winter gallery. Select the door to enter." tabindex="0"></canvas><div id="labels"></div><button id="doorLabel" class="cloud-label">Enter house</button></div>
+   <div class="viewport" id="viewport"><canvas id="world" aria-label="3D winter gallery. Select the door to enter." tabindex="0"></canvas><div id="labels"></div><button id="doorLabel" class="cloud-label">Enter house</button><button id="giftLabel" hidden>Open gift</button></div>
+   <details class="visit-guide"><summary><span class="guide-icon">?</span><span><small>VISIT GUIDE</small><strong id="guideCurrent"></strong><span id="guideHint"></span></span><span class="guide-chevron">▾</span></summary><ol id="guideSteps"></ol></details>
    <div class="room-title" aria-hidden="true"><span>THE WINTER GALLERY</span><strong>Inside the house</strong></div>
    <div class="room-mobile-art"><strong>Gallery collection</strong><div id="mobileArtList"></div></div>
    <div class="ritual"><div class="ritual-icon">${icon('snow')}</div><div><small>WINTER RITUAL</small><strong id="progressText">Clear the heavy clouds</strong><div class="dots" id="dots"></div></div></div>
@@ -77,6 +78,34 @@ let artTitles=[...titles],artNotes=[...notes];
 let reply='Dear Cem,\n\nI received your letter. I know how heavy the days can feel when you have been carrying so much for so long. I want you to know that you have never been forgotten.\n\nYou have made it through every difficult day so far. Rest when you need to. Take the small joys with you. There is always a little warmth waiting here for you.\n\nWith love,\nSanta';
 let original='Dear Santa,\n\nAdulthood has been heavy lately. I’m 25, and sometimes I feel like everyone else knows the way forward.\n\nI don’t need a big present. Even just a small reminder that I’m not forgotten would mean so much.\n\nWith hope,\nCem';
 const cloudsLabels=model.clouds.map((c,i)=>{let el=document.createElement('button');el.className='cloud-label';el.textContent=c.name;el.addEventListener('click',()=>clearCloud(i));$('#labels').append(el);return el;});
+cloudsLabels.forEach((el,i)=>{el.classList.add('clear-cloud');el.setAttribute('aria-label',model.clouds[i].name);el.title='Click to clear this cloud';});
+const guideItems=[
+ ['Move','Click the snow to walk there, or use WASD / arrow keys.'],
+ ['Rotate','Drag the scene to rotate your view.'],
+ ['Clear clouds','Click each glowing cloud to clear all four.'],
+ ['Enter the house','Click the door or Enter house.'],
+ ['Open the gift','Click the gift in the middle of the room.'],
+ ['Explore the art','Click a painting or choose Artworks.']
+];
+const guideDone=new Set();
+function updateGuide(){
+ let current;
+ if(inside){
+  current=!guideDone.has(2)?2:!guideDone.has(4)?4:!guideDone.has(5)?5:-1;
+ }else{
+  current=guideDone.has(2)?(guideDone.has(4)&&guideDone.has(5)?-1:3):guideItems.findIndex((_,i)=>i<3&&!guideDone.has(i));
+ }
+ $('#guideCurrent').textContent=current<0?'Visit complete':(current+1)+' / 6 · '+guideItems[current][0];
+ $('#guideHint').textContent=inside&&current===2?'Leave the house to clear the glowing clouds.':current<0?'You can keep exploring the gallery.':guideItems[current][1];
+ $('#guideSteps').replaceChildren(...guideItems.map(([title,description],i)=>{
+  let li=document.createElement('li');li.className=guideDone.has(i)?'done':i===current?'current':'';
+  let strong=document.createElement('strong');strong.textContent=title;
+  let p=document.createElement('span');p.textContent=description;li.append(strong,p);return li;
+ }));
+}
+function guideMark(i){if(!guideDone.has(i)){guideDone.add(i);updateGuide();}}
+updateGuide();
+$('#giftLabel').onclick=()=>openGift();
 function updateProgress(){
  $('#progressText').textContent=cleared.size===4?'Your gift is unlocked':'Clear the heavy clouds';
  $('#dots').innerHTML=Array.from({length:4},(_,i)=>`<span class="${i<cleared.size?'filled':''}"></span>`).join('')+`<small>${cleared.size} / 4</small>`;
@@ -181,7 +210,7 @@ function updateTrip(){
    g.position.lerpVectors(new T.Vector3(0,.53,-.45),new T.Vector3(-3.15,.53,.05),w);g.rotation.y=-1.8;
   }
   if(e>=3.3){
-   let view=trip.view;trip=null;setTraveling(false);heading=.35;currentView='room';setCurtain(0);refreshMobileArt();
+   let view=trip.view;trip=null;setTraveling(false);guideMark(3);updateGuide();heading=.35;currentView='room';setCurtain(0);refreshMobileArt();
    document.querySelectorAll('[data-room]').forEach(b=>b.classList.toggle('selected',b.dataset.room==='room'));
    if(view==='fireplace')roomView('fire');
   }
@@ -191,7 +220,7 @@ function updateTrip(){
   let cover=smooth((e-1.1)/.52),reveal=smooth((e-1.62)/.55);
   setCurtain(e<1.62?cover:1-reveal);
   if(e>=1.62&&!trip.switched){
-   setCurtain(1);trip.switched=true;inside=false;switchCamera(false);
+   setCurtain(1);trip.switched=true;inside=false;switchCamera(false);updateGuide();
    camera.position.copy(target).add(heroOffset);camera.zoom=1;orbit.controls.target.copy(target);orbit.controls.update();
    model.exterior.visible=true;model.room.visible=false;model.setInterior(false);model.door.rotation.y=1.5;
    document.body.classList.remove('interior');$('#exit').hidden=true;
@@ -216,8 +245,8 @@ function select(e){
  let hit=ray.intersectObjects(model.hits,false).find(h=>{
   let {kind,id}=h.object.userData;
   if(kind==='door')return !inside;
-  if(!inside&&['art','santa'].includes(kind))return false;
-  if(inside&&['cloud','mail','gift'].includes(kind))return false;
+  if(!inside&&['art','santa','gift'].includes(kind))return false;
+  if(inside&&['cloud','mail'].includes(kind))return false;
   if(kind==='girl'&&!model.girl.root.visible)return false;
   return kind!=='cloud'||!cleared.has(id);
  });
@@ -226,20 +255,30 @@ function select(e){
   if(kind==='cloud'){clearCloud(id);return;}
   if(kind==='art'){focusArt(id);return;}
   if(kind==='mail'){fx.burst('halo',p);showLetter(false);return;}
-  if(kind==='gift'||kind==='santa'){
-   if(kind==='gift'&&cleared.size<4){notify('Clear the four clouds to unlock your gift.');return;}
-   wave=t;if(kind==='gift')giftOpened=t;fx.burst('chest',p);showLetter(true);return;
-  }
+  if(kind==='gift'){openGift();return;}
+  if(kind==='santa'){wave=t;fx.burst('chest',p);showLetter(true);return;}
   if(kind==='girl'){fx.burst('heart',model.girl.root.position.clone().add(new T.Vector3(0,2,0)));notify('Your companion is ready to walk with you.');return;}
  }
  let floor=ray.intersectObject(model.floor)[0];
  if(floor){let p=floor.point;if(validWalk(p.x,p.z))walkTarget=p.clone();}
 }
+function openGift(){
+ if(!inside||trip)return;
+ if(cleared.size<4){notify('Leave the house and clear the four clouds to unlock your gift.');return;}
+ giftOpened=t;wave=t;guideMark(4);fx.burst('chest',model.gift.position);showLetter(true);
+}
+let dragStart=null;
+canvas.addEventListener('pointerdown',e=>{if(!inside&&!trip)dragStart={x:e.clientX,y:e.clientY};});
+window.addEventListener('pointermove',e=>{
+ if(dragStart&&Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>12){guideMark(1);dragStart=null;}
+});
+window.addEventListener('pointerup',()=>{dragStart=null;});
+window.addEventListener('pointercancel',()=>{dragStart=null;});
 canvas.addEventListener('pointermove',e=>{rayAt(e);canvas.style.cursor=ray.intersectObjects(model.hits,false).some(h=>h.object.userData.kind!=='cloud'||!cleared.has(h.object.userData.id))?'pointer':'grab';});
 function clearCloud(i){
  if(cleared.has(i))return;cleared.add(i);let c=model.clouds[i];c.g.visible=false;c.h.visible=false;cloudsLabels[i].hidden=true;
  fx.burst('confetti',c.g.position);fx.burst('heart',c.g.position);updateProgress();
- if(cleared.size===4){fx.burst('chest',model.gift.position);notify('The Christmas gift is unlocked.');}
+ if(cleared.size===4){guideMark(2);notify('The Christmas gift is unlocked.');}
 }
 function notify(msg){let el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('on'),3200);}
 const modal=$('#modal'),body=$('#modalBody');
@@ -286,6 +325,7 @@ function showArtIndex(){
  body.append(grid);open('ART COLLECTION');
 }
 function showArt(i){
+ guideMark(5);
  body.replaceChildren();body.append(node('h2',artTitles[i]),node('p',artNotes[i],'letter-text'));
  let preview=document.createElement('img'),source=model.arts[i].material.map.image;
  preview.className='art-preview';preview.alt=artTitles[i];preview.src=source.toDataURL?source.toDataURL():source.src;body.prepend(preview);
@@ -361,7 +401,7 @@ function frame(now){
  if(walkTarget){dx=walkTarget.x-g.root.position.x;dz=walkTarget.z-g.root.position.z;if(Math.hypot(dx,dz)<.2){walkTarget=null;dx=dz=0;}}
  let moving=Math.hypot(dx,dz)>0;
  if(moving){let n=Math.hypot(dx,dz);dx/=n;dz/=n;let x=g.root.position.x+dx*dt*1.7,z=g.root.position.z+dz*dt*1.7;
-  if(validWalk(x,z)){g.root.position.x=x;g.root.position.z=z;heading=Math.atan2(dx,dz);}else{walkTarget=null;moving=false;}}
+  if(validWalk(x,z)){g.root.position.x=x;g.root.position.z=z;heading=Math.atan2(dx,dz);guideMark(0);}else{walkTarget=null;moving=false;}}
  if(!trip)g.root.rotation.y=heading;
  let stride=(moving||trip)?Math.sin(t*10)*.55:Math.sin(t*1.6)*.018;
  if(!trip&&inside)g.root.position.y=.53;
@@ -379,6 +419,8 @@ function frame(now){
  let doorLabel=$('#doorLabel'),dp=new T.Vector3(0,3.05,.6).project(camera);
  doorLabel.hidden=inside||!!trip||camera.position.z<1;
  doorLabel.style.left=(dp.x*.5+.5)*100+'%';doorLabel.style.top=(-dp.y*.5+.5)*100+'%';
+ let giftLabel=$('#giftLabel'),gp=model.gift.position.clone().add(new T.Vector3(0,1.35,0)).project(camera);
+ giftLabel.hidden=!inside||!!trip;giftLabel.style.left=(gp.x*.5+.5)*100+'%';giftLabel.style.top=(-gp.y*.5+.5)*100+'%';
  fx.render(t,dt,inside);post.render(scene,camera);
  let windowCanvas=$('#windowCanvas');if(windowCanvas&&modal.open)drawWinterView(windowCanvas,t);
  requestAnimationFrame(frame);

@@ -395,3 +395,43 @@ dialog,.art-panel{border:2px solid #718593;box-shadow:5px 5px 0 #101c2b}
  .interior .room-nav{gap:4px!important}
  .interior .room-nav button{padding:6px 8px}
 }
+
+.visit-guide{
+ position:absolute;right:18px;top:16px;z-index:5;width:210px;
+ background:#1b3040;border:2px solid #627887;box-shadow:3px 3px 0 #10202e;
+ color:#f5e8d1;font-family:'Pixelify Sans',monospace;
+}
+.visit-guide summary{display:flex;align-items:center;gap:8px;padding:8px;cursor:pointer;list-style:none}
+.visit-guide summary::-webkit-details-marker{display:none}
+.guide-icon{display:grid;place-items:center;width:26px;height:26px;background:#e8b875;color:#292219;border:2px solid #ffe0a3;font-weight:700}
+.visit-guide small{display:block;font-size:10px;letter-spacing:1px;color:#d6ae78}
+.visit-guide #guideHint{display:block;margin-top:3px;color:#c8d4da;font-size:11px;line-height:1.25}
+.visit-guide strong{display:block;font-size:15px}
+.guide-chevron{margin-left:auto;color:#e8b875}
+.visit-guide ol{margin:0;padding:4px 10px 10px 30px;max-height:55vh;overflow:auto}
+.visit-guide li{padding:5px 2px;color:#aebdca}
+.visit-guide li span{display:block;font-size:12px;line-height:1.25}
+.visit-guide li.current,.visit-guide li.done{color:#ffe0a3}
+.visit-guide li.done strong::after{content:' ✓'}
+.clear-cloud{
+ border-color:#f4c67f!important;color:#fff0c9!important;background:#253750!important;
+ padding:5px 9px 15px!important;box-shadow:0 0 0 2px #334861,0 0 15px #a8d5ff80!important;
+}
+.clear-cloud::after{
+ content:'▼ CLICK TO CLEAR';position:absolute;bottom:2px;left:0;right:0;
+ font-size:9px;color:#ffd58d;letter-spacing:.3px;
+}
+.clear-cloud:hover,.clear-cloud:focus-visible{background:#425775!important}
+#giftLabel{
+ position:absolute;transform:translate(-50%,-50%);z-index:2;
+ background:#352a30;color:#ffe0a3;border:2px solid #e8b875;box-shadow:2px 2px 0 #10202e;
+ padding:5px 10px;font-family:'Pixelify Sans',monospace;
+}
+@media(max-width:760px){
+ .visit-guide{right:8px;top:8px;width:145px}
+ .visit-guide summary{padding:5px;gap:5px}
+ .visit-guide strong{font-size:12px}
+ .guide-icon{width:20px;height:20px}
+ .clear-cloud{padding:3px 4px 12px!important}
+ .clear-cloud::after{font-size:7px}
+}

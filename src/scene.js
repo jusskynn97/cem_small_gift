@@ -183,15 +183,15 @@ export function buildScene(scene){
  for(let j=0;j<2;j++)box(sx,.64+j*.22,sz+.51,.09,.09,.08,C.dark);
  for(let d of [-1,1]){box(sx+d*.58,1,sz,.55,.09,.09,C.wood,null,d*.35);}
  // Gift box and ribbon.
- let gift=group();gift.position.set(2.25,.2,2.2);
+ let gift=group();gift.position.set(0,.58,-1.8);gift.visible=false;
  box(0,.47,0,.95,.86,.95,C.red,gift);
  box(0,.49,0,.2,.9,.97,C.gold,gift);box(0,.49,0,.97,.9,.18,C.gold,gift);
  let lid=group(gift);lid.position.set(0,.86,-.48);
  box(0,.05,.48,1.08,.19,1.08,'#c74436',lid);
  box(0,.16,.48,.21,.12,1.08,C.gold,lid);box(0,.16,.48,1.08,.12,.19,C.gold,lid);
  box(-.2,.31,.48,.35,.2,.23,C.gold,lid,.38);box(.2,.31,.48,.35,.2,.23,C.gold,lid,-.38);
- hit(2.25,.8,2.2,1.2,1.5,1.2,'gift');
- layer='shared';outsideObjects.push(gift);
+ hit(0,1.18,-1.8,1.2,1.5,1.2,'gift');
+ layer='shared';
  // The closed exterior is removed from the camera path once the visitor enters.
  const exterior=group();
  for(let side of [-1,1]){
@@ -365,11 +365,13 @@ export function buildScene(scene){
  let cloudNames=['Heavy Days','Overthinking','Quiet Nights','Doing It Alone'];
  [[-6.7,4.3,1.6],[-3.5,5.3,-1],[1,5.65,-2.7],[6.8,4.7,.4]].forEach(([x,y,z],i)=>{
   let g=group();g.position.set(x,y,z);
-  let shades=['#35415b','#414c65','#4c5971'];
+  let shades=['#475878','#637798','#8093b1'];
   box(0,0,0,1.65,.38,.72,shades[0],g);
   box(-.36,.26,0,.75,.35,.64,shades[1],g);
   box(.25,.33,0,.65,.45,.65,shades[2],g);
   box(.75,.12,0,.5,.29,.57,shades[1],g);
+  box(-.53,.44,.32,.23,.09,.06,'#aebfda',g);
+  box(.28,.52,.32,.24,.08,.06,'#aebfda',g);
   let h=hit(x,y,z,1.95,.9,.85,'cloud',i);
   clouds.push({g,h,base:new T.Vector3(x,y,z),name:cloudNames[i]});
  });
@@ -384,7 +386,7 @@ export function buildScene(scene){
  let shadeMat=new T.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
  function shadow(x,y,z,w,d){let m=new T.Mesh(new T.PlaneGeometry(w,d),shadeMat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);scene.add(m);if(y<.3)outsideObjects.push(m);}
  [[-7.4,-3.8,2.3],[-7.4,-1.5,2],[-7.8,.7,1.8],[-6.8,1.4,1.6],[7.3,-4,2.4],[7.6,-1.6,2.1],[7.5,.7,1.9],[6.7,2.2,1.7],[-3.6,2.4,1.5],[-5.1,3.3,1.3],[2.25,2.2,1.6]].forEach(([x,z,w])=>shadow(x,.19,z,w,w*.8));
- shadow(2.25,.53,-1.45,1.5,1.1);
+ shadow(0,.575,-1.8,1.5,1.1);
  let ambient=new T.HemisphereLight('#c2d9ff','#a98579',1.15);scene.add(ambient);
  let sun=new T.DirectionalLight('#d9e8ff',1.45);sun.position.set(-6,13,9);scene.add(sun);
  let warm=new T.PointLight('#ffad58',23,9,2);warm.position.set(0,3,-2.2);scene.add(warm);
@@ -401,7 +403,7 @@ export function buildScene(scene){
  function glow(x,y,z,size){let s=new T.Sprite(gm);s.position.set(x,y,z);s.scale.set(size,size,1);scene.add(s);return s;}
  [[-5.9,2.2,3.9],[5.7,2.2,3.8],[-3.2,2.2,1],[3.4,2.2,1]].forEach(p=>outsideObjects.push(glow(...p,1.8)));
  for(let i=0;i<5;i++)glow(-4.45+i*2.22,3.08,-4.25,1.15);
- glow(4.92,1.25,hz,1.15);outsideObjects.push(glow(2.25,.9,2.2,1.6));
+ glow(4.92,1.25,hz,1.15);
  let floor=new T.Mesh(new T.PlaneGeometry(18,12),new T.MeshBasicMaterial({visible:false,side:T.DoubleSide}));
  floor.rotation.x=-Math.PI/2;floor.position.y=.2;scene.add(floor);
  // Three depth layers of deterministic, wrapping snow.
@@ -417,6 +419,7 @@ export function buildScene(scene){
  function setInterior(on){
   if(interiorSet===on)return;interiorSet=on;
   frontTrim.visible=roof.visible=ridge.visible=!on;
+  gift.visible=on;
   outsideObjects.forEach(o=>o.visible=!on);
   batch.forEach(([m,c,l],i)=>{if(l==='outside'||l==='shellSide')inst.setMatrixAt(i,on?zero:m);});
   inst.instanceMatrix.needsUpdate=true;snow.visible=!on;

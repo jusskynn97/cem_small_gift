@@ -16,6 +16,9 @@ await page.waitForFunction(()=>!window.galleryQA.transitioning,{},{timeout:60000
 await page.waitForTimeout(500);
 await page.screenshot({path:'gallery-interior.png'});
 console.log('Inside',await page.locator('body').evaluate(el=>el.classList.contains('interior')));
+await page.getByRole('button',{name:'Open gift'}).click();
+console.log('Gift opened',await page.getByRole('heading',{name:'A reply from Santa'}).isVisible());
+await page.getByRole('button',{name:'Close'}).click();
 const cameraBefore=await page.evaluate(()=>window.galleryQA.camera.position.toArray());
 await page.getByRole('button',{name:'Window',exact:true}).click();
 await page.locator('#windowCanvas').waitFor();
