@@ -30,7 +30,7 @@ document.querySelector('#app').innerHTML=`
  <main>
   <div class="gallery-brand"><span class="brand-symbol">${icon('snow')}</span><div><strong>The Winter Gallery</strong><small>CHRISTMAS EXHIBITION</small></div></div>
   <section class="intro"><div class="intro-content"><div class="eyebrow"><i></i> A CHRISTMAS ART EXHIBITION <i></i></div>
-   <h1>A Small Reminder <em>for <span id="recipient">Cem</span></em></h1>
+   <h1>A Small Gift <em>for <span id="recipient">Cem</span></em></h1>
    <p>A little winter world, made just for you.</p></div>
   </section>
   <section class="stage" aria-label="Interactive winter diorama">
